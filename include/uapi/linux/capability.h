@@ -349,9 +349,24 @@ struct vfs_cap_data {
 
 #define CAP_AUDIT_READ		37
 
-#define CAP_PERF_EVENT		38
+/*
+ * Allow system performance and observability privileged operations
+ * using perf_events, i915_perf and other kernel subsystems
+ */
 
-#define CAP_LAST_CAP         CAP_PERF_EVENT
+#define CAP_PERFMON		38
+/* Huawei BSP alias for bit 38 */
+#define CAP_PERF_EVENT		CAP_PERFMON
+
+/*
+ * CAP_BPF allows BPF map/prog creation and advanced verifier operations.
+ */
+#define CAP_BPF			39
+
+/* Allow checkpoint/restore related operations & PID selection during clone3() */
+#define CAP_CHECKPOINT_RESTORE	40
+
+#define CAP_LAST_CAP         CAP_CHECKPOINT_RESTORE
 
 #define cap_valid(x) ((x) >= 0 && (x) <= CAP_LAST_CAP)
 
