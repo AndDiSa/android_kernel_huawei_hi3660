@@ -462,11 +462,36 @@ static struct binder_buffer *binder_alloc_new_buf_locked(
 	buffer->offsets_size = offsets_size;
 	buffer->async_transaction = is_async;
 	buffer->extra_buffers_size = extra_buffers_size;
+	buffer->pid = current->tgid;
+	buffer->oneway_spam_suspect = false;
 	if (is_async) {
 		alloc->free_async_space -= size + sizeof(struct binder_buffer);
 		binder_alloc_debug(BINDER_DEBUG_BUFFER_ALLOC_ASYNC,
 			     "%d: binder_alloc_buf size %zd async free %zd\n",
 			      alloc->pid, size, alloc->free_async_space);
+		if (alloc->free_async_space < alloc->buffer_size / 10) {
+			struct rb_node *n;
+			struct binder_buffer *b;
+			size_t total_alloc_size = 0;
+			size_t num_buffers = 0;
+
+			for (n = rb_first(&alloc->allocated_buffers); n != NULL;
+			     n = rb_next(n)) {
+				b = rb_entry(n, struct binder_buffer, rb_node);
+				if (b->pid != current->tgid || !b->async_transaction)
+					continue;
+				total_alloc_size += binder_alloc_buffer_size(alloc, b);
+				num_buffers++;
+			}
+			if (num_buffers > 50 || total_alloc_size > alloc->buffer_size / 4) {
+				if (!alloc->oneway_spam_detected) {
+					alloc->oneway_spam_detected = true;
+					buffer->oneway_spam_suspect = true;
+				}
+			}
+		} else {
+			alloc->oneway_spam_detected = false;
+		}
 	}
 	return buffer;
 
