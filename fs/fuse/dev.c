@@ -7,6 +7,7 @@
 */
 
 #include "fuse_i.h"
+#include "fuse_passthrough.h"
 
 #include <linux/init.h>
 #include <linux/module.h>
@@ -572,6 +573,9 @@ ssize_t fuse_simple_request(struct fuse_conn *fc, struct fuse_args *args)
 		BUG_ON(args->out.numargs != 1);
 		ret = req->out.args[0].size;
 	}
+
+	if (req->passthrough_filp != NULL)
+		args->out.passthrough_filp = req->passthrough_filp;
 	fuse_put_request(fc, req);
 
 	return ret;
@@ -1922,6 +1926,7 @@ static ssize_t fuse_dev_do_write(struct fuse_dev *fud,
 		path[req->out.args[0].size - 1] = 0;
 		req->out.h.error = kern_path(path, 0, req->canonical_path);
 	}
+	fuse_setup_passthrough(fc, req);
 	fuse_copy_finish(cs);
 
 	spin_lock(&fpq->lock);
@@ -2269,6 +2274,16 @@ static long fuse_dev_ioctl(struct file *file, unsigned int cmd,
 				}
 				fput(old);
 			}
+		}
+	} else if (cmd == FUSE_DEV_IOC_PASSTHROUGH_OPEN_V2) {
+		struct fuse_dev *fud = fuse_get_dev(file);
+		u32 fd;
+
+		err = -EINVAL;
+		if (fud && file->f_op == &fuse_dev_operations) {
+			err = -EFAULT;
+			if (!get_user(fd, (__u32 __user *) arg))
+				err = fuse_passthrough_open(fud->fc, fd);
 		}
 	}
 	return err;
