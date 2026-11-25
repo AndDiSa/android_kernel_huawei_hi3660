@@ -2527,6 +2527,13 @@ static int wp_page_copy(struct fault_env *fe, pte_t orig_pte,
 			goto oom;
 #endif
 	} else {
+		/*
+		 * __copy_from_user_inatomic() only works as expected for local
+		 * faults. Reject remote COW faults on PFN mappings.
+		 */
+		if (unlikely(!old_page && mm != current->mm))
+			return VM_FAULT_SIGBUS;
+
 		new_page = alloc_page_vma(GFP_HIGHUSER_MOVABLE | ___GFP_CMA, vma,
 				fe->address);
 		if (!new_page)
