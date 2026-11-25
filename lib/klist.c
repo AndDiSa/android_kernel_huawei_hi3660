@@ -37,7 +37,6 @@
 #include <linux/klist.h>
 #include <linux/export.h>
 #include <linux/sched.h>
-#include <linux/sched/task.h>
 
 /*
  * Use the lowest bit of n_klist to mark deleted nodes and exclude
