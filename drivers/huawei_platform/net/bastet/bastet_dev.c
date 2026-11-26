@@ -124,7 +124,7 @@ int post_indicate_packet(bst_ind_type type, void *info, unsigned int len)
 	struct data_packet *pkt = NULL;
 
 	if (!bastet_dev_en) {
-		BASTET_LOGE("bastet is not opened");
+		BASTET_LOGD("bastet is not opened");
 		return -ENOENT;
 	}
 	if (len > BST_MAX_INDICATE_PACKET_LEN) {

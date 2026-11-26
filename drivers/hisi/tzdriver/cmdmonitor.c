@@ -111,7 +111,7 @@ static void cmd_monitor_tick(void)
 	mutex_lock(&cmd_monitor_lock);
 	list_for_each_entry_safe(monitor, tmp, &cmd_monitor_list, list) {
 		if (monitor->returned ==true) {
-			tloge("[cmd_monitor_tick] pid=%d,pname=%s,tid=%d,tname=%s,lastcmdid=%d,count=%d timetotal=%ld us returned, remained command(s)=%d\n", monitor->pid, monitor->pname, monitor->tid,  monitor->tname    ,monitor->lastcmdid, monitor->count, monitor->timetotal, cmd_monitor_list_size);
+			tlogd("[cmd_monitor_tick] pid=%d,pname=%s,tid=%d,tname=%s,lastcmdid=%d,count=%d timetotal=%ld us returned, remained command(s)=%d\n", monitor->pid, monitor->pname, monitor->tid,  monitor->tname    ,monitor->lastcmdid, monitor->count, monitor->timetotal, cmd_monitor_list_size);
 			list_del(&monitor->list);
 			kfree(monitor);
 			cmd_monitor_list_size--;

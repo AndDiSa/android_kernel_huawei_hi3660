@@ -309,7 +309,7 @@ int get_quick_charge_flag(void)
 	struct direct_charge_device *di = NULL;
 	if (NULL == g_di)
 	{
-		hwlog_err("%s g_di is NULL\n", __func__);
+		hwlog_debug("%s g_di is NULL\n", __func__);
 		return 0;
 	}
 	di = g_di;
@@ -321,7 +321,7 @@ int get_super_charge_flag(void)
 	struct direct_charge_device *di = NULL;
 	if (NULL == g_di)
 	{
-		hwlog_err("%s g_di is NULL\n", __func__);
+		hwlog_debug("%s g_di is NULL\n", __func__);
 		return 0;
 	}
 	di = g_di;
@@ -509,7 +509,7 @@ int is_in_scp_charging_stage(void)
 	struct direct_charge_device *di = NULL;
 	if (NULL == g_di)
 	{
-		hwlog_err("%s g_di is NULL\n", __func__);
+		hwlog_debug("%s g_di is NULL\n", __func__);
 		return NOT_IN_SCP_CHARGING_STAGE;
 	}
 	di = g_di;

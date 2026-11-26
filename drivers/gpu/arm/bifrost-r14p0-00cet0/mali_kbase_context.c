@@ -275,7 +275,7 @@ void kbase_destroy_context(struct kbase_context *kctx)
 	list_del(&kctx->ctx_list_entry);
 	spin_unlock(&kbdev->ctx_list_head_lock);
 
-	dev_err(kbdev->dev, "kctx %pK being destroyed\n", (void *)kctx);
+	dev_dbg(kbdev->dev, "kctx %pK being destroyed\n", (void *)kctx);
 	KBASE_TRACE_ADD(kbdev, CORE_CTX_DESTROY, kctx, NULL, 0u, 0u);
 
 	/* Ensure the core is powered up for the destroy process */
