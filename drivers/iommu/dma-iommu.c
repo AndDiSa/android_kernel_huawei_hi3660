@@ -593,7 +593,7 @@ int iommu_dma_map_sg(struct device *dev, struct scatterlist *sg,
 			 * may not be able to fit all needed padding into
 			 * sg->length.
 			 */
-			if (check_add_overflow(prev->length, pad_len, &new_prev_len))
+			if (__builtin_add_overflow(prev->length, pad_len, &new_prev_len))
 				goto out_restore_sg;
 
 			prev->length = new_prev_len;
