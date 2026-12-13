@@ -4409,6 +4409,8 @@ static inline int l2cap_disconnect_req(struct l2cap_conn *conn,
 	mutex_lock(&conn->chan_lock);
 
 	chan = __l2cap_get_chan_by_scid(conn, dcid);
+	if (chan)
+		chan = l2cap_chan_hold_unless_zero(chan);
 	if (!chan) {
 		mutex_unlock(&conn->chan_lock);
 		cmd_reject_invalid_cid(conn, cmd->ident, dcid, scid);
@@ -4423,7 +4425,6 @@ static inline int l2cap_disconnect_req(struct l2cap_conn *conn,
 
 	chan->ops->set_shutdown(chan);
 
-	l2cap_chan_hold(chan);
 	l2cap_chan_del(chan, ECONNRESET);
 
 	l2cap_chan_unlock(chan);
@@ -4455,6 +4456,8 @@ static inline int l2cap_disconnect_rsp(struct l2cap_conn *conn,
 	mutex_lock(&conn->chan_lock);
 
 	chan = __l2cap_get_chan_by_scid(conn, scid);
+	if (chan)
+		chan = l2cap_chan_hold_unless_zero(chan);
 	if (!chan) {
 		mutex_unlock(&conn->chan_lock);
 		return 0;
@@ -4464,11 +4467,11 @@ static inline int l2cap_disconnect_rsp(struct l2cap_conn *conn,
 
 	if (chan->state != BT_DISCONN) {
 		l2cap_chan_unlock(chan);
+		l2cap_chan_put(chan);
 		mutex_unlock(&conn->chan_lock);
 		return 0;
 	}
 
-	l2cap_chan_hold(chan);
 	l2cap_chan_del(chan, 0);
 
 	l2cap_chan_unlock(chan);
