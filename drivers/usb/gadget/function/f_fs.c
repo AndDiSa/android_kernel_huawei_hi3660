@@ -1265,6 +1265,7 @@ static long ffs_epfile_ioctl(struct file *file, unsigned code,
 		case FUNCTIONFS_ENDPOINT_DESC:
 		{
 			int desc_idx;
+			struct usb_endpoint_descriptor desc1;
 			const struct usb_endpoint_descriptor *desc;
 
 			switch (epfile->ffs->gadget->speed) {
@@ -1289,8 +1290,11 @@ static long ffs_epfile_ioctl(struct file *file, unsigned code,
 				break;
 			}
 
+			memcpy(&desc1, desc, min_t(size_t, desc->bLength, sizeof(desc1)));
+
 			spin_unlock_irq(&epfile->ffs->eps_lock);
-			ret = copy_to_user((void *)value, desc, sizeof(*desc));
+			ret = copy_to_user((void *)value, &desc1,
+					   min_t(size_t, desc1.bLength, sizeof(desc1)));
 			if (ret)
 				ret = -EFAULT;
 			return ret;
