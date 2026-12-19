@@ -3198,7 +3198,8 @@ static int _ffs_func_bind(struct usb_configuration *c,
 		c->cdev->use_os_string ? ffs->interfaces_count : 0;
 
 	/* And we're done */
-	ffs_event_add(ffs, FUNCTIONFS_BIND);
+	if (!test_and_set_bit(FFS_FL_BIND_SENT, &ffs->flags))
+		ffs_event_add(ffs, FUNCTIONFS_BIND);
 	return 0;
 
 error:
@@ -3588,6 +3589,7 @@ static void ffs_func_unbind(struct usb_configuration *c,
 	func->function.ss_descriptors = NULL;
 	func->interfaces_nums = NULL;
 
+	clear_bit(FFS_FL_BIND_SENT, &ffs->flags);
 	ffs_event_add(ffs, FUNCTIONFS_UNBIND);
 }
 
@@ -3779,6 +3781,15 @@ static int ffs_ready(struct ffs_data *ffs)
 	}
 
 	set_bit(FFS_FL_CALL_CLOSED_CALLBACK, &ffs->flags);
+	/*
+	 * On Hisi DWC3 OTG, the UDC is removed whenever VBUS is absent and the
+	 * gadget driver stays queued on gadget_driver_pending_list until a
+	 * cable is attached. Signal FUNCTIONFS_BIND once descriptors/strings
+	 * are ready so userspace (adbd) sleeps on ep0 instead of spinning in a
+	 * 1-second FUNCTIONFS_BIND timeout loop while unplugged.
+	 */
+	if (!test_and_set_bit(FFS_FL_BIND_SENT, &ffs->flags))
+		ffs_event_add(ffs, FUNCTIONFS_BIND);
 done:
 	ffs_dev_unlock();
 	return ret;

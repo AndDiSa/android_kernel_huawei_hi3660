@@ -213,6 +213,7 @@ struct ffs_data {
 	unsigned long			flags;
 #define FFS_FL_CALL_CLOSED_CALLBACK 0
 #define FFS_FL_BOUND                1
+#define FFS_FL_BIND_SENT            2
 
 	/* Active function */
 	struct ffs_function		*func;
