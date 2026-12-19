@@ -56,7 +56,9 @@ int fscrypt_derive_gcm_key(struct crypto_aead *tfm,
 	struct aead_request *req = NULL;
 	DECLARE_CRYPTO_WAIT(wait);
 	struct scatterlist src_sg, dst_sg;
-	unsigned int ilen;
+	unsigned int ilen, olen;
+	u8 *src_buf = NULL;
+	u8 *dst_buf = NULL;
 
 	if (!tfm) {
 		res = -EINVAL;
@@ -65,6 +67,25 @@ int fscrypt_derive_gcm_key(struct crypto_aead *tfm,
 
 	if (IS_ERR(tfm)) {
 		res = PTR_ERR(tfm);
+		goto out;
+	}
+
+	if (!source_key || !derived_key || !iv) {
+		res = -EINVAL;
+		goto out;
+	}
+
+	/*
+	 * Callers pass stack buffers (including unaligned ctx->nonce at offset
+	 * 12 in __packed struct fscrypt_context). Use GFP_NOFS heap bounce
+	 * buffers so scatterlists never reference the stack and satisfy arm64
+	 * AES-CTR cra_alignmask (7), taking blkcipher_next_fast() instead of
+	 * GFP_ATOMIC bounce page allocations inside kernel_neon_begin().
+	 */
+	src_buf = kzalloc(FS_KEY_DERIVATION_CIPHER_SIZE, GFP_NOFS);
+	dst_buf = kzalloc(FS_KEY_DERIVATION_CIPHER_SIZE, GFP_NOFS);
+	if (!src_buf || !dst_buf) {
+		res = -ENOMEM;
 		goto out;
 	}
 
@@ -80,19 +101,27 @@ int fscrypt_derive_gcm_key(struct crypto_aead *tfm,
 
 	ilen = enc ? FS_KEY_DERIVATION_NONCE_SIZE :
 			FS_KEY_DERIVATION_CIPHER_SIZE;
+	olen = enc ? FS_KEY_DERIVATION_CIPHER_SIZE :
+			FS_KEY_DERIVATION_NONCE_SIZE;
 
-	sg_init_one(&src_sg, source_key, FS_KEY_DERIVATION_CIPHER_SIZE);
-	sg_init_one(&dst_sg, derived_key, FS_KEY_DERIVATION_CIPHER_SIZE);
+	memcpy(src_buf, source_key, ilen);
+
+	sg_init_one(&src_sg, src_buf, FS_KEY_DERIVATION_CIPHER_SIZE);
+	sg_init_one(&dst_sg, dst_buf, FS_KEY_DERIVATION_CIPHER_SIZE);
 
 	aead_request_set_ad(req, 0);
 
 	aead_request_set_crypt(req, &src_sg, &dst_sg, ilen, iv);
 
 	res = crypto_wait_req(enc ? crypto_aead_encrypt(req) : crypto_aead_decrypt(req), &wait);
+	if (!res)
+		memcpy(derived_key, dst_buf, olen);
 
 out:
 	if (req)
 		aead_request_free(req);
+	kzfree(src_buf);
+	kzfree(dst_buf);
 	return res;
 }
 
