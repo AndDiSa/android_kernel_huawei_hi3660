@@ -241,6 +241,7 @@ int tcp_write_timeout(struct sock *sk)
 	struct net *net = sock_net(sk);
 	int retry_until;
 	bool do_reset, syn_set = false;
+	bool expired = false;
 
 	if ((1 << sk->sk_state) & (TCPF_SYN_SENT | TCPF_SYN_RECV)) {
 		if (icsk->icsk_retransmits) {
@@ -311,8 +312,16 @@ int tcp_write_timeout(struct sock *sk)
 	emcom_xengine_mpflow_fallback(sk, EMCOM_MPFLOW_FALLBACK_RETRANS, 0);
 #endif
 
-	if (retransmits_timed_out(sk, retry_until,
-				  syn_set ? 0 : icsk->icsk_user_timeout, syn_set)) {
+	expired = retransmits_timed_out(sk, retry_until,
+					syn_set ? 0 : icsk->icsk_user_timeout,
+					syn_set);
+
+	if (BPF_SOCK_OPS_TEST_FLAG(tp, BPF_SOCK_OPS_RTO_CB_FLAG))
+		tcp_call_bpf_3arg(sk, BPF_SOCK_OPS_RTO_CB,
+				  icsk->icsk_retransmits,
+				  icsk->icsk_rto, (int)expired);
+
+	if (expired) {
 		/* Has it gone just too far? */
 #ifdef CONFIG_HUAWEI_XENGINE
 		emcom_xengine_mpflow_fallback(sk, EMCOM_MPFLOW_FALLBACK_SYN_TOUT, 0);
