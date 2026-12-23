@@ -509,6 +509,10 @@ unsigned long read_word_at_a_time(const void *addr)
 #endif
 
 /* Compile time object size, -1 for unknown */
+#ifndef __annotate_jump_table
+# define __annotate_jump_table
+#endif
+
 #ifndef __compiletime_object_size
 # define __compiletime_object_size(obj) -1
 #endif

@@ -490,6 +490,12 @@ config UPROBE_EVENT
 	  This option is required if you plan to use perf-probe subcommand
 	  of perf tools on user space applications.
 
+config KPROBE_EVENTS
+	def_bool KPROBE_EVENT
+
+config UPROBE_EVENTS
+	def_bool UPROBE_EVENT
+
 config BPF_EVENTS
 	depends on BPF_SYSCALL
 	depends on (KPROBE_EVENT || UPROBE_EVENT) && PERF_EVENTS

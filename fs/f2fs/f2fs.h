@@ -2945,6 +2945,7 @@ static inline void *f2fs_kmalloc(struct f2fs_sb_info *sbi,
 	return kmalloc(size, flags);
 }
 
+#if 0 /* kvmalloc/kvzalloc backported to include/linux/mm.h */
 static inline void *kvmalloc(size_t size, gfp_t flags)
 {
 	void *ret;
@@ -2964,6 +2965,7 @@ static inline void *kvzalloc(size_t size, gfp_t flags)
 		ret = __vmalloc(size, flags | __GFP_ZERO, PAGE_KERNEL);
 	return ret;
 }
+#endif
 
 /* wrapper for __vmalloc */
 static inline void *f2fs_vzalloc(size_t size, gfp_t flags)

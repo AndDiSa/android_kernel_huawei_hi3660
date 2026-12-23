@@ -85,7 +85,7 @@ static inline bool sb_rdonly(const struct super_block *sb) {
 #define lru_to_page(_head) (list_entry((_head)->prev, struct page, lru))
 #endif
 
-#if (LINUX_VERSION_CODE < KERNEL_VERSION(4, 12, 0))
+#if 0 /* kvmalloc/kvzalloc/kvmalloc_array backported to include/linux/mm.h */
 
 static inline void *kvmalloc(size_t size, gfp_t flags)
 {
