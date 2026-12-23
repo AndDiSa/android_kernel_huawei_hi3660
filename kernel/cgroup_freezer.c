@@ -578,6 +578,14 @@ struct cgroup_subsys freezer_cgrp_subsys = {
 	.attach		= freezer_attach,
 	.fork		= freezer_fork,
 	.legacy_cftypes	= files,
-	.dfl_cftypes	= dfl_files,
-	.implicit_on_dfl = true,
 };
+
+static int __init cgroup_v2_freeze_setup(char *str)
+{
+	if (str && !strcmp(str, "1")) {
+		freezer_cgrp_subsys.dfl_cftypes = dfl_files;
+		freezer_cgrp_subsys.implicit_on_dfl = true;
+	}
+	return 0;
+}
+early_param("cgroup_v2_freeze", cgroup_v2_freeze_setup);
