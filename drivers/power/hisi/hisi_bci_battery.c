@@ -1511,15 +1511,19 @@ static int hisi_bci_battery_get_property(struct power_supply *psy,
 		val->intval = di->bat_technolog;
 		break;
 	case POWER_SUPPLY_PROP_CAPACITY_RM:
-	case POWER_SUPPLY_PROP_CHARGE_NOW:
 		val->intval = di->bat_rm;
 		break;
+	case POWER_SUPPLY_PROP_CHARGE_NOW:
+		val->intval = di->bat_rm * 1000;
+		break;
 	case POWER_SUPPLY_PROP_CAPACITY_FCC:
-	case POWER_SUPPLY_PROP_CHARGE_FULL:
 		val->intval = di->bat_fcc;
 		break;
+	case POWER_SUPPLY_PROP_CHARGE_FULL:
+		val->intval = di->bat_fcc * 1000;
+		break;
 	case POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN:
-		val->intval = di->bat_design_fcc;
+		val->intval = di->bat_design_fcc * 1000;
 		break;
 	case POWER_SUPPLY_PROP_VOLTAGE_MAX:
 		val->intval = di->bat_max_volt;
